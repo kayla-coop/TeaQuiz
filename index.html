@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Your Tea Brewing Spirit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #f0f0f0;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #D7BBA8, #1B512D);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .quiz-header {
+            padding: 40px 30px 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #D7BBA8, #1B512D);
+            color: white;
+        }
+
+        .quiz-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .quiz-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .tea-emoji {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .quiz-content {
+            padding: 40px 30px;
+        }
+
+        .welcome-screen, .question-screen, .results-screen {
+            display: none;
+        }
+
+        .welcome-screen.active, .question-screen.active, .results-screen.active {
+            display: block;
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-text h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.6rem;
+        }
+
+        .welcome-text p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            background: #D7BBA8;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .question-context {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #1B512D;
+        }
+
+        .question-context p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .option:hover {
+            border-color: #1B512D;
+            background: #f0fffe;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            border-color: #D7BBA8;
+            background: #fff5f5;
+        }
+
+        .option-emoji {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .option-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .option-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #D7BBA8, #1B512D);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-persona {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .persona-emoji {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .persona-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .persona-subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .persona-description {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid #1B512D;
+        }
+
+        .persona-description p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .recommendations {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .recommendation-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .recommendation-card h4 {
+            color: #D7BBA8;
+            margin-bottom: 8px;
+        }
+
+        .social-share {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .share-btn {
+            background: #4267B2;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .share-btn.twitter { background: #1DA1F2; }
+        .share-btn.instagram { background: #E4405F; }
+
+        @media (max-width: 768px) {
+            .quiz-title {
+                font-size: 1.8rem;
+            }
+            
+            .quiz-content {
+                padding: 30px 20px;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="quiz-header">
+            <span class="tea-emoji">🫖</span>
+            <h1 class="quiz-title">Discover Your Tea Brewing Spirit</h1>
+            <p class="quiz-subtitle">Find your perfect Chinese tea brewing style <strong>with 3CommuniTEA</strong>!</p>
+        </div>
+
+        <div class="quiz-content">
+            <!-- Welcome Screen -->
+            <div class="welcome-screen active" id="welcomeScreen">
+                <div class="welcome-text">
+                    <h2>Welcome to Your Tea Journey! 🌿</h2>
+                    <p>Are you curious about Chinese tea culture? Whether you're a complete beginner or already love tea, this fun quiz will help you discover which traditional Chinese brewing style matches your personality and lifestyle.</p>
+                    <p><strong>What you'll learn:</strong> Different ways people enjoy tea in Chinese culture, from busy students to traditional masters, plus recommendations tailored just for you!</p>
+                    <p><em>Takes just 3 minutes • 7 fun questions • Get personalized results</em></p>
+                </div>
+                <button class="btn" onclick="startQuiz()">Start Your Tea Adventure!</button>
+            </div>
+
+            <!-- Question Screen -->
+            <div class="question-screen" id="questionScreen">
+                <div class="question-number" id="questionNumber">Question 1 of 7</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="question-context" id="questionContext"></div>
+                <div class="options-container" id="optionsContainer"></div>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+            </div>
+
+            <!-- Results Screen -->
+            <div class="results-screen" id="resultsScreen">
+                <div class="results-persona">
+                    <span class="persona-emoji" id="personaEmoji"></span>
+                    <h2 class="persona-title" id="personaTitle"></h2>
+                    <p class="persona-subtitle" id="personaSubtitle"></p>
+                </div>
+                
+                <div class="persona-description" id="personaDescription"></div>
+                
+                <div class="recommendations" id="recommendations"></div>
+                
+                <div class="social-share">
+                    <a href="#" class="share-btn" onclick="shareResults()">Share Results 📱</a>
+                    <a href="#" class="share-btn twitter" onclick="retakeQuiz()">Take Again 🔄</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "How do you usually approach trying something new?",
+                context: "In Chinese culture, there are many different ways to enjoy tea - from simple daily habits to elaborate ceremonies. Your approach to new experiences can tell us a lot about which style might suit you!",
+                options: [
+                    {
+                        emoji: "☕",
+                        title: "Keep it simple",
+                        description: "I like easy, practical approaches that fit into my daily routine",
+                        scores: { grandpa: 3, kungfu: 1, student: 2, ceremony: 0, innovative: 1 }
+                    },
+                    {
+                        emoji: "📚",
+                        title: "Learn the basics first",
+                        description: "I want to understand the proper way before I start experimenting",
+                        scores: { grandpa: 1, kungfu: 3, student: 1, ceremony: 2, innovative: 1 }
+                    },
+                    {
+                        emoji: "🎒",
+                        title: "Jump in and adapt",
+                        description: "I'll figure it out as I go and make it work for my situation",
+                        scores: { grandpa: 2, kungfu: 1, student: 3, ceremony: 0, innovative: 2 }
+                    },
+                    {
+                        emoji: "🎭",
+                        title: "Embrace the full experience",
+                        description: "If I'm doing it, I want to do it right with proper respect and ceremony",
+                        scores: { grandpa: 0, kungfu: 2, student: 0, ceremony: 3, innovative: 1 }
+                    }
+                ]
+            },
+            {
+                text: "What's your ideal way to spend 20 minutes of free time?",
+                context: "Different tea brewing styles require different amounts of time and attention. This helps us understand what kind of tea ritual would fit your lifestyle!",
+                options: [
+                    {
+                        emoji: "📱",
+                        title: "Multitask efficiently",
+                        description: "Check messages while sipping something comforting in my favorite mug",
+                        scores: { grandpa: 3, kungfu: 0, student: 2, ceremony: 0, innovative: 1 }
+                    },
+                    {
+                        emoji: "🧘",
+                        title: "Mindful focus time",
+                        description: "Do one thing carefully and be fully present in the moment",
+                        scores: { grandpa: 1, kungfu: 3, student: 1, ceremony: 2, innovative: 1 }
+                    },
+                    {
+                        emoji: "👥",
+                        title: "Connect with others",
+                        description: "Share an experience with friends or family, maybe teach them something new",
+                        scores: { grandpa: 2, kungfu: 2, student: 3, ceremony: 1, innovative: 2 }
+                    },
+                    {
+                        emoji: "🎨",
+                        title: "Create something special",
+                        description: "Try a new recipe, experiment with flavors, or document the experience",
+                        scores: { grandpa: 0, kungfu: 1, student: 2, ceremony: 1, innovative: 3 }
+                    }
+                ]
+            },
+            {
+                text: "When you're stressed, what helps you feel better?",
+                context: "Tea has been used for relaxation and stress relief in Chinese culture for thousands of years. Different brewing styles offer different types of comfort!",
+                options: [
+                    {
+                        emoji: "🏠",
+                        title: "Familiar comforts",
+                        description: "Stick to what I know works - same routine, same reliable favorites",
+                        scores: { grandpa: 3, kungfu: 1, student: 1, ceremony: 1, innovative: 0 }
+                    },
+                    {
+                        emoji: "⏰",
+                        title: "Structured calm",
+                        description: "Take deliberate time to slow down with a focused, mindful activity",
+                        scores: { grandpa: 1, kungfu: 3, student: 1, ceremony: 2, innovative: 1 }
+                    },
+                    {
+                        emoji: "🌍",
+                        title: "Social support",
+                        description: "Connect with friends, share experiences, and feel part of a community",
+                        scores: { grandpa: 2, kungfu: 1, student: 3, ceremony: 1, innovative: 2 }
+                    },
+                    {
+                        emoji: "✨",
+                        title: "Creative expression",
+                        description: "Try something new, experiment, or create a unique experience",
+                        scores: { grandpa: 0, kungfu: 1, student: 2, ceremony: 1, innovative: 3 }
+                    }
+                ]
+            },
+            {
+                text: "How do you like to learn about different cultures?",
+                context: "Chinese tea culture is rich with history and tradition. Understanding how you prefer to learn helps us match you with the right approach to tea!",
+                options: [
+                    {
+                        emoji: "👴",
+                        title: "Real-life stories",
+                        description: "Hear how regular people actually live and what they do every day",
+                        scores: { grandpa: 3, kungfu: 1, student: 2, ceremony: 1, innovative: 1 }
+                    },
+                    {
+                        emoji: "📖",
+                        title: "Structured learning",
+                        description: "Study the proper techniques and understand the reasoning behind traditions",
+                        scores: { grandpa: 1, kungfu: 3, student: 1, ceremony: 2, innovative: 1 }
+                    },
+                    {
+                        emoji: "🤝",
+                        title: "Cultural exchange",
+                        description: "Make friends with people from different backgrounds and share experiences",
+                        scores: { grandpa: 2, kungfu: 2, student: 3, ceremony: 1, innovative: 2 }
+                    },
+                    {
+                        emoji: "🎪",
+                        title: "Modern fusion",
+                        description: "See how traditional cultures evolve and mix with contemporary life",
+                        scores: { grandpa: 1, kungfu: 1, student: 2, ceremony: 1, innovative: 3 }
+                    }
+                ]
+            },
+            {
+                text: "What's your relationship with your phone during relaxing activities?",
+                context: "This might seem random, but it tells us about your preference for traditional vs. modern approaches to mindful activities like tea drinking!",
+                options: [
+                    {
+                        emoji: "📱",
+                        title: "Always nearby",
+                        description: "I like to have it handy - maybe play music or check messages while relaxing",
+                        scores: { grandpa: 3, kungfu: 1, student: 2, ceremony: 0, innovative: 2 }
+                    },
+                    {
+                        emoji: "🔕",
+                        title: "Deliberate disconnect",
+                        description: "I put it aside to focus completely on what I'm doing",
+                        scores: { grandpa: 1, kungfu: 3, student: 1, ceremony: 3, innovative: 1 }
+                    },
+                    {
+                        emoji: "📸",
+                        title: "Document \u0026 share",
+                        description: "I love capturing moments and sharing experiences with my network",
+                        scores: { grandpa: 1, kungfu: 1, student: 3, ceremony: 0, innovative: 3 }
+                    },
+                    {
+                        emoji: "🔄",
+                        title: "Tool for enhancement",
+                        description: "I use apps and tech to improve my experiences - timers, music, learning resources",
+                        scores: { grandpa: 1, kungfu: 2, student: 2, ceremony: 1, innovative: 3 }
+                    }
+                ]
+            },
+            {
+                text: "If you were hosting friends for the first time, you'd:",
+                context: "In Chinese culture, sharing tea is a way of showing hospitality and bringing people together. Your hosting style can tell us about your tea personality!",
+                options: [
+                    {
+                        emoji: "🥤",
+                        title: "Keep it casual",
+                        description: "Offer drinks and snacks in a relaxed, no-pressure environment",
+                        scores: { grandpa: 3, kungfu: 1, student: 2, ceremony: 0, innovative: 1 }
+                    },
+                    {
+                        emoji: "🎯",
+                        title: "Plan thoughtfully",
+                        description: "Prepare something special but not overwhelming - quality over quantity",
+                        scores: { grandpa: 1, kungfu: 3, student: 1, ceremony: 2, innovative: 2 }
+                    },
+                    {
+                        emoji: "🌈",
+                        title: "Create connections",
+                        description: "Focus on activities that help everyone get to know each other",
+                        scores: { grandpa: 2, kungfu: 1, student: 3, ceremony: 1, innovative: 2 }
+                    },
+                    {
+                        emoji: "🎉",
+                        title: "Make it memorable",
+                        description: "Plan something unique and special that they'll talk about later",
+                        scores: { grandpa: 0, kungfu: 1, student: 1, ceremony: 2, innovative: 3 }
+                    }
+                ]
+            },
+            {
+                text: "What excites you most about exploring tea culture?",
+                context: "This final question helps us understand what aspect of Chinese tea culture resonates most with you!",
+                options: [
+                    {
+                        emoji: "☯️",
+                        title: "Daily wellness",
+                        description: "Having a healthy, comforting ritual that fits naturally into my life",
+                        scores: { grandpa: 3, kungfu: 2, student: 1, ceremony: 1, innovative: 1 }
+                    },
+                    {
+                        emoji: "🧠",
+                        title: "Mindful mastery",
+                        description: "Learning proper techniques and developing a deeper appreciation over time",
+                        scores: { grandpa: 1, kungfu: 3, student: 1, ceremony: 2, innovative: 1 }
+                    },
+                    {
+                        emoji: "🌏",
+                        title: "Cultural bridges",
+                        description: "Connecting with people and sharing traditions across different backgrounds",
+                        scores: { grandpa: 2, kungfu: 1, student: 3, ceremony: 1, innovative: 2 }
+                    },
+                    {
+                        emoji: "🔬",
+                        title: "Creative exploration",
+                        description: "Experimenting with flavors and creating new experiences while respecting tradition",
+                        scores: { grandpa: 0, kungfu: 1, student: 2, ceremony: 1, innovative: 3 }
+                    }
+                ]
+            }
+        ];
+
+        const personas = {
+            grandpa: {
+                emoji: "👴",
+                title: "The Practical Traditionalist",
+                subtitle: "\"Grandpa Style\" Brewer",
+                description: "You appreciate authentic, no-fuss approaches to life! Your tea style is actually the most common way Chinese people drink tea daily - putting loose leaves directly in a mug and refilling with hot water throughout the day. This isn't lazy; it's practical wisdom that lets you enjoy quality tea without interrupting your busy life.",
+                recommendations: [
+                    { title: "🫖 Try This", content: "Start with green tea (like Longjing) or white tea in a large glass mug" },
+                    { title: "💡 Pro Tip", content: "Use about 1 teaspoon of leaves and keep adding hot water as you drink" },
+                    { title: "🛒 Shopping", content: "Look for good quality loose-leaf tea - a little goes a long way!" },
+                    { title: "🌟 Fun Fact", content: "This method is called 'Da Bei Cha' (大杯茶) - literally 'big cup tea'" }
+                ]
+            },
+            kungfu: {
+                emoji: "🧘",
+                title: "The Mindful Modernist",
+                subtitle: "Kung Fu Brewing Enthusiast",
+                description: "You love the idea of slowing down and doing things properly! Kung Fu brewing uses multiple short steeps to gradually extract flavors, turning tea-making into a 15-20 minute mindfulness practice. It's perfect for someone who wants to balance traditional technique with modern stress relief.",
+                recommendations: [
+                    { title: "🫖 Try This", content: "Start with a simple gaiwan (lidded bowl) and oolong tea" },
+                    { title: "💡 Pro Tip", content: "Steep for 30 seconds first, then gradually increase time with each brew" },
+                    { title: "🛒 Shopping", content: "A basic gaiwan set costs $15-30 and will last for years" },
+                    { title: "🌟 Fun Fact", content: "One portion of tea leaves can make 6-8 delicious cups this way!" }
+                ]
+            },
+            student: {
+                emoji: "🎒",
+                title: "The Cultural Bridge Builder",
+                subtitle: "University Student Tea Kit Brewer",
+                description: "You're all about making connections and sharing experiences! Your approach is perfect for dorm life, travel, and introducing friends to tea culture. You believe good traditions should be accessible and adaptable to real life, not confined to special occasions.",
+                recommendations: [
+                    { title: "🫖 Try This", content: "Get a portable tea tumbler with built-in strainer for on-the-go brewing" },
+                    { title: "💡 Pro Tip", content: "Jasmine tea and flavored greens are great for sharing with curious friends" },
+                    { title: "🛒 Shopping", content: "Travel tea sets let you brew anywhere with just hot water" },
+                    { title: "🌟 Fun Fact", content: "Many Chinese students abroad use this style to stay connected to home!" }
+                ]
+            },
+            ceremony: {
+                emoji: "🎭",
+                title: "The Tradition Keeper",
+                subtitle: "Gong Fu Cha Ceremony Master",
+                description: "You have deep respect for cultural traditions and love creating meaningful experiences! Gong Fu Cha is the formal tea ceremony tradition from Fujian and Guangdong provinces, emphasizing respect, mindfulness, and the spiritual aspects of tea sharing. This is tea as meditation and cultural art.",
+                recommendations: [
+                    { title: "🫖 Try This", content: "Begin with a traditional Yixing clay teapot and high-quality oolong or pu-erh tea" },
+                    { title: "💡 Pro Tip", content: "The ceremony is about intention and respect - take your time to learn proper etiquette" },
+                    { title: "🛒 Shopping", content: "Invest in quality tools that will develop character over time" },
+                    { title: "🌟 Fun Fact", content: "In traditional ceremony, the first brew is offered to ancestors and earth" }
+                ]
+            },
+            innovative: {
+                emoji: "✨",
+                title: "The Creative Fusion Artist",
+                subtitle: "Innovative Blend Brewer",
+                description: "You honor tradition while embracing innovation! Your approach combines respect for Chinese tea culture with modern creativity, sustainability, and global influences. You're helping tea culture evolve for the next generation while maintaining its essential spirit of mindfulness and connection.",
+                recommendations: [
+                    { title: "🫖 Try This", content: "Experiment with traditional Chinese teas enhanced with adaptogens or superfoods" },
+                    { title: "💡 Pro Tip", content: "Use traditional brewing methods but don't be afraid to adjust for your preferences" },
+                    { title: "🛒 Shopping", content: "Look for ethically sourced teas and eco-friendly brewing accessories" },
+                    { title: "🌟 Fun Fact", content: "Modern tea culture in China includes everything from milk tea to cold-brew innovations!" }
+                ]
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = { grandpa: 0, kungfu: 0, student: 0, ceremony: 0, innovative: 0 };
+        let selectedOption = null;
+
+        function startQuiz() {
+            document.getElementById('welcomeScreen').classList.remove('active');
+            document.getElementById('questionScreen').classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of 7`;
+            document.getElementById('questionText').textContent = question.text;
+            document.getElementById('questionContext').innerHTML = '<p>' + question.context + '</p>';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.onclick = () => selectOption(index);
+                optionDiv.innerHTML = `
+                    <span class="option-emoji">${option.emoji}</span>
+                    <div class="option-title">${option.title}</div>
+                    <div class="option-description">${option.description}</div>
+                `;
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            updateProgress();
+            selectedOption = null;
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectOption(index) {
+            // Remove previous selection
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            // Add selection to clicked option
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            
+            selectedOption = index;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (selectedOption === null) return;
+            
+            // Add scores
+            const option = questions[currentQuestion].options[selectedOption];
+            Object.keys(option.scores).forEach(persona => {
+                scores[persona] += option.scores[persona];
+            });
+            
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            // Find the persona with highest score
+            let maxScore = 0;
+            let resultPersona = 'grandpa';
+            
+            Object.keys(scores).forEach(persona => {
+                if (scores[persona] > maxScore) {
+                    maxScore = scores[persona];
+                    resultPersona = persona;
+                }
+            });
+            
+            const persona = personas[resultPersona];
+            
+            document.getElementById('questionScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+            
+            document.getElementById('personaEmoji').textContent = persona.emoji;
+            document.getElementById('personaTitle').textContent = persona.title;
+            document.getElementById('personaSubtitle').textContent = persona.subtitle;
+            document.getElementById('personaDescription').innerHTML = '<p>' + persona.description + '</p>';
+            
+            const recommendationsContainer = document.getElementById('recommendations');
+            recommendationsContainer.innerHTML = '';
+            
+            persona.recommendations.forEach(rec => {
+                const recDiv = document.createElement('div');
+                recDiv.className = 'recommendation-card';
+                recDiv.innerHTML = `
+                    <h4>${rec.title}</h4>
+                    <p>${rec.content}</p>
+                `;
+                recommendationsContainer.appendChild(recDiv);
+            });
+            
+            updateProgress();
+        }
+
+        function shareResults() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Tea Brewing Personality',
+                    text: 'I just discovered my Chinese tea brewing style! Take the quiz to find yours.',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                const text = `I just discovered my Chinese tea brewing style! Take the quiz to find yours: ${window.location.href}`;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Results copied to clipboard! Share with your friends.');
+                });
+            }
+        }
+
+        function retakeQuiz() {
+            currentQuestion = 0;
+            scores = { grandpa: 0, kungfu: 0, student: 0, ceremony: 0, innovative: 0 };
+            selectedOption = null;
+            
+            document.getElementById('resultsScreen').classList.remove('active');
+            document.getElementById('welcomeScreen').classList.add('active');
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        // Initialize the quiz - removed problematic event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Tea Quiz loaded successfully!');
+        });
+    </script>
+</body>
+</html>
